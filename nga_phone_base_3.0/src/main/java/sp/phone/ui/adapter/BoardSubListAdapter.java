@@ -5,6 +5,7 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -14,6 +15,7 @@ import java.util.List;
 
 import gov.anzong.androidnga.R;
 import sp.phone.mvp.model.entity.SubBoard;
+import sp.phone.util.BoardIconLoader;
 
 /**
  * Created by Justwen on 2018/1/27.
@@ -45,6 +47,11 @@ public class BoardSubListAdapter extends RecyclerView.Adapter<BoardSubListAdapte
     @Override
     public void onBindViewHolder(final ViewHolderEx viewHolderEx, int i) {
         SubBoard board = mBoardList.get(i);
+        int fid = board.getFid();
+        if (fid == 0 && board.getStid() != 0) {
+            fid = parseFid(board.getParentFidStr());
+        }
+        bindIcon(viewHolderEx.mIconView, fid, board.getStid());
         viewHolderEx.mCheckableView.setChecked(board.isChecked());
         viewHolderEx.mTitleView.setText(board.getName());
         if (TextUtils.isEmpty(board.getDescription())) {
@@ -66,6 +73,21 @@ public class BoardSubListAdapter extends RecyclerView.Adapter<BoardSubListAdapte
         return mBoardList == null ? 0 : mBoardList.size();
     }
 
+    private int parseFid(String value) {
+        if (TextUtils.isEmpty(value)) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException ignored) {
+            return 0;
+        }
+    }
+
+    private void bindIcon(ImageView imageView, int fid, int stid) {
+        BoardIconLoader.load(mContext, imageView, fid, stid);
+    }
+
     public class ViewHolderEx extends RecyclerView.ViewHolder {
 
         public TextView mTitleView;
@@ -74,11 +96,14 @@ public class BoardSubListAdapter extends RecyclerView.Adapter<BoardSubListAdapte
 
         public Switch mCheckableView;
 
+        public ImageView mIconView;
+
         public ViewHolderEx(View itemView) {
             super(itemView);
             mTitleView = itemView.findViewById(R.id.title);
             mSummaryView = itemView.findViewById(R.id.summary);
             mCheckableView = itemView.findViewById(R.id.check);
+            mIconView = itemView.findViewById(R.id.icon);
         }
     }
 }

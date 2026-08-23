@@ -16,11 +16,10 @@ import butterknife.BindView;
 import butterknife.ButterKnife;
 import gov.anzong.androidnga.R;
 import gov.anzong.androidnga.base.util.ContextUtils;
-import gov.anzong.androidnga.util.GlideApp;
-import sp.phone.common.ApiConstants;
 import sp.phone.common.PhoneConfiguration;
 import sp.phone.mvp.model.ForumsListModel;
 import sp.phone.theme.ThemeManager;
+import sp.phone.util.BoardIconLoader;
 
 /**
  * 版块列表
@@ -52,11 +51,8 @@ public class ForumListAdapter extends RecyclerView.Adapter<ForumListAdapter.View
         ForumsListModel.Forum forum = mList.get(position);
         holder.name.setText(forum.getName());
         holder.itemView.setTag(forum);
-        GlideApp.with(mContext)
-                .load(String.format(ApiConstants.URL_BOARD_ICON, forum.getId()))
-                .placeholder(R.drawable.default_board_icon)
-                .dontAnimate()
-                .into(holder.icon);
+        BoardIconLoader.load(mContext, holder.icon, forum.getFid(), forum.getStid(),
+                forum.getIconUrl());
     }
 
     @Override
@@ -84,7 +80,10 @@ public class ForumListAdapter extends RecyclerView.Adapter<ForumListAdapter.View
             ForumsListModel.Forum forum = (ForumsListModel.Forum) v.getTag();
             Intent intent = new Intent(mContext, PhoneConfiguration.getInstance().topicActivityClass);
             intent.putExtra("tab", "1");
-            intent.putExtra("fid", forum.getId());
+            int fid = forum.getFid() != 0
+                    ? forum.getFid()
+                    : forum.getStid() == 0 ? forum.getId() : 0;
+            intent.putExtra("fid", fid);
             intent.putExtra("board_name", forum.getName());
             intent.putExtra("stid", forum.getStid());
             mContext.startActivity(intent);

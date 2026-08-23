@@ -1,6 +1,10 @@
 package sp.phone.mvp.model;
 
+import com.alibaba.fastjson.annotation.JSONField;
+
 import java.util.ArrayList;
+
+import sp.phone.util.BoardIconResolver;
 
 /**
  * 获取版块列表
@@ -11,6 +15,9 @@ public class ForumsListModel {
     public int code;
     public String msg;
     public ArrayList<Result> result;
+
+    @JSONField(name = "forum_icon_list")
+    private ForumIconList forumIconList;
 
     public int getCode() {
         return code;
@@ -34,6 +41,112 @@ public class ForumsListModel {
 
     public void setResult(ArrayList<Result> result) {
         this.result = result;
+    }
+
+    public ForumIconList getForumIconList() {
+        return forumIconList;
+    }
+
+    public void setForumIconList(ForumIconList forumIconList) {
+        this.forumIconList = forumIconList;
+    }
+
+    public void resolveForumIcons() {
+        BoardIconResolver.IconIndex iconIndex = forumIconList == null
+                ? null
+                : BoardIconResolver.createIndex(
+                        forumIconList.f,
+                        forumIconList.s,
+                        forumIconList.fPxSmall,
+                        forumIconList.fSuffixSmall,
+                        forumIconList.sPxSmall,
+                        forumIconList.sSuffixSmall);
+        if (result == null) {
+            return;
+        }
+        for (Result category : result) {
+            if (category.groups == null) {
+                continue;
+            }
+            for (Group group : category.groups) {
+                if (group.forums == null) {
+                    continue;
+                }
+                for (Forum forum : group.forums) {
+                    int fid = forum.fid != 0
+                            ? forum.fid
+                            : forum.stid == 0 ? forum.id : 0;
+                    forum.fid = fid;
+                    forum.iconUrl = BoardIconResolver.resolveOfficialIconUrl(
+                            fid, forum.stid, iconIndex);
+                }
+            }
+        }
+    }
+
+    public static class ForumIconList {
+        private String f;
+        private String s;
+
+        @JSONField(name = "f_px_s")
+        private String fPxSmall;
+
+        @JSONField(name = "f_sx_s")
+        private String fSuffixSmall;
+
+        @JSONField(name = "s_px_s")
+        private String sPxSmall;
+
+        @JSONField(name = "s_sx_s")
+        private String sSuffixSmall;
+
+        public String getF() {
+            return f;
+        }
+
+        public void setF(String f) {
+            this.f = f;
+        }
+
+        public String getS() {
+            return s;
+        }
+
+        public void setS(String s) {
+            this.s = s;
+        }
+
+        public String getFPxSmall() {
+            return fPxSmall;
+        }
+
+        public void setFPxSmall(String fPxSmall) {
+            this.fPxSmall = fPxSmall;
+        }
+
+        public String getFSuffixSmall() {
+            return fSuffixSmall;
+        }
+
+        public void setFSuffixSmall(String fSuffixSmall) {
+            this.fSuffixSmall = fSuffixSmall;
+        }
+
+        public String getSPxSmall() {
+            return sPxSmall;
+        }
+
+        public void setSPxSmall(String sPxSmall) {
+            this.sPxSmall = sPxSmall;
+        }
+
+        public String getSSuffixSmall() {
+            return sSuffixSmall;
+        }
+
+        public void setSSuffixSmall(String sSuffixSmall) {
+            this.sSuffixSmall = sSuffixSmall;
+        }
     }
 
     public static class Result {
@@ -98,9 +211,12 @@ public class ForumsListModel {
 
     public static class Forum {
         public int id;
+        public int fid;
         public String name;
 
         public int stid;
+
+        private String iconUrl;
 
         public int getId() {
             return id;
@@ -108,6 +224,14 @@ public class ForumsListModel {
 
         public void setId(int id) {
             this.id = id;
+        }
+
+        public int getFid() {
+            return fid;
+        }
+
+        public void setFid(int fid) {
+            this.fid = fid;
         }
 
         public String getName() {
@@ -124,6 +248,14 @@ public class ForumsListModel {
 
         public void setStid(int stid) {
             this.stid = stid;
+        }
+
+        public String getIconUrl() {
+            return iconUrl;
+        }
+
+        public void setIconUrl(String iconUrl) {
+            this.iconUrl = iconUrl;
         }
 
         @Override

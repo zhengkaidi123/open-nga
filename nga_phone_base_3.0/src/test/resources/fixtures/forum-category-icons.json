@@ -1,0 +1,29 @@
+{
+  "code": 0,
+  "forum_icon_list": {
+    "f": " -7,?776,428,?476",
+    "s": " 34032251,?816",
+    "f_px_s": "http://img4.nga.cn/proxy/cache_attach/ficon/",
+    "f_sx_s": "u.png",
+    "s_px_s": "http://img4.nga.cn/proxy/cache_attach/ficon/",
+    "s_sx_s": "v.png"
+  },
+  "result": [
+    {
+      "id": "other",
+      "name": "fixture",
+      "groups": [
+        {
+          "id": 1,
+          "name": "fixture",
+          "forums": [
+            {"id": -7, "fid": -7, "name": "网事杂谈"},
+            {"id": 34032251, "fid": 428, "stid": 34032251, "name": "赛尔号SEER"},
+            {"id": 39827852, "fid": -7, "stid": 39827852, "name": "考研讨论"},
+            {"id": -522474, "fid": -522474, "name": "运动与奥运"}
+          ]
+        }
+      ]
+    }
+  ]
+}

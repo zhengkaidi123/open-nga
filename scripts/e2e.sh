@@ -79,6 +79,11 @@ if [[ "${OPENNGA_LIVE_E2E:-0}" == "1" ]]; then
   ./gradlew --no-daemon :nga_phone_base_3.0:connectedDebugAndroidTest \
     -Pandroid.testInstrumentationRunnerArguments.class=gov.anzong.androidnga.LivePostImageE2ETest \
     -Pandroid.testInstrumentationRunnerArguments.liveE2e=true || live_status=$?
+  if (( live_status == 0 )); then
+    ./gradlew --no-daemon :nga_phone_base_3.0:connectedDebugAndroidTest \
+      -Pandroid.testInstrumentationRunnerArguments.class=gov.anzong.androidnga.LiveBoardIconE2ETest \
+      -Pandroid.testInstrumentationRunnerArguments.liveE2e=true || live_status=$?
+  fi
   "${adb_target[@]}" exec-out screencap -p >"$artifact_dir/tid-47423852-instrumentation.png"
   if (( live_status != 0 )); then
     echo "Live instrumentation failed; screenshot saved under $artifact_dir." >&2

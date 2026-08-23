@@ -33,6 +33,9 @@ public class GetAllForumsTask extends AsyncTask<String, Integer, ForumsListModel
         ForumsListModel listModel = null;
         try {
             listModel = JSON.parseObject(json, ForumsListModel.class);
+            if (listModel != null) {
+                listModel.resolveForumIcons();
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
