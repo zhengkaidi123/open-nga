@@ -6,6 +6,7 @@ import android.text.TextUtils;
 import java.util.Map;
 
 import gov.anzong.androidnga.base.util.StringUtils;
+import gov.anzong.androidnga.common.util.NgaImageHost;
 import gov.anzong.androidnga.core.corebuild.HtmlVoteBuilder;
 import gov.anzong.androidnga.core.data.HtmlData;
 
@@ -33,6 +34,9 @@ public class ForumBasicDecoder implements IForumDecoder {
         if (StringUtils.isEmpty(content)) {
             return "";
         }
+        String attachmentsPrefix = htmlData == null
+                ? NgaImageHost.DEFAULT_ATTACHMENTS_PREFIX
+                : htmlData.getAttachmentsPrefix();
         // s = StringUtils.unEscapeHtml(s);
 
         String quoteStyle = STYLE_QUOTE;
@@ -242,10 +246,10 @@ public class ForumBasicDecoder implements IForumDecoder {
         content = StringUtils.replaceAll(content, "\\[collapse](.*?)\\[/collapse]", "<div><button onclick='toggleCollapse(this)'>点击显示内容</button><div name='collapse' class='collapse'style='display:none' >$1</div></div>");
 
         // [flash=video]/flash]
-        content = StringUtils.replaceAll(content, "\\[flash=video].(.*?)\\[/flash]", "<video src='http://img.ngacn.cc/attachments$1' controls='controls'></video>");
+        content = StringUtils.replaceAll(content, "\\[flash=video].(.*?)\\[/flash]", "<video src='" + attachmentsPrefix + "$1' controls='controls'></video>");
 
         // [flash=audio][/flash]"
-        content = StringUtils.replaceAll(content, "\\[flash=audio].(.*?)\\[/flash]", "<audio src='http://img.ngacn.cc/attachments$1&filename=nga_audio.mp3' controls='controls'></audio>");
+        content = StringUtils.replaceAll(content, "\\[flash=audio].(.*?)\\[/flash]", "<audio src='" + attachmentsPrefix + "$1&filename=nga_audio.mp3' controls='controls'></audio>");
 
         // 游戏评分
         // [randomblock]<br/>[fixsize height 52 width 50 90]
@@ -290,7 +294,7 @@ public class ForumBasicDecoder implements IForumDecoder {
 
         content = StringUtils.replaceAll(content, "\\[style color #444 margin 0 1 1 1 float left clear both]", "<div style=\"display:inline-block;color:#444;margin:0em 1em 1em 1em;float:left;clear:both;\">");
 
-        content = StringUtils.replaceAll(content, "\\[comment game_title_image]\\[style border-radius 0.3 width 50 src .", "<img src=\"https://img.nga.178.com/attachments");
+        content = StringUtils.replaceAll(content, "\\[comment game_title_image]\\[style border-radius 0.3 width 50 src .", "<img src=\"" + attachmentsPrefix);
 
         content = StringUtils.replaceAll(content, "]\\[/style]\\[/comment game_title_image]", "\" style=\"display:inline-block;border-radius:0.3em;width:50em;\">");
 

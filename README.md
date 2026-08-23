@@ -32,3 +32,16 @@
 [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on-zh-hans.png"
     alt="下载应用，请到 F-Droid"
     height="80">](https://f-droid.org/packages/dev.mlzzen.androidnga)
+
+## 开发与测试
+
+项目使用 JDK 11、Android SDK 31 和仓库自带的 Gradle Wrapper。首次开发先运行：
+
+```bash
+./scripts/doctor.sh
+./scripts/verify.sh fast
+```
+
+提交前运行 `./scripts/verify.sh full`。涉及帖子渲染、WebView 或交互时，使用 Android 31 模拟器运行 `./scripts/e2e.sh`；访问线上 NGA 的 smoke test 需要显式设置 `OPENNGA_LIVE_E2E=1`。
+
+完整流程见 [Harness 规格](docs/HARNESS.md)，工程协作约束见 [AGENTS.md](AGENTS.md)，参考实现台账见 [参考项目](docs/REFERENCE_PROJECTS.md)，后续升级顺序见 [现代化方案](docs/MODERNIZATION_PLAN.md)。

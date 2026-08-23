@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.CookieManager;
+import android.webkit.JsResult;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -18,6 +19,7 @@ import androidx.annotation.Nullable;
 import gov.anzong.androidnga.R;
 import gov.anzong.androidnga.base.util.ToastUtils;
 import sp.phone.mvp.presenter.LoginPresenter;
+import sp.phone.util.NgaLoginUrl;
 import sp.phone.util.StringUtils;
 
 /**
@@ -25,8 +27,6 @@ import sp.phone.util.StringUtils;
  */
 
 public class LoginWebFragment extends BaseFragment {
-
-    private static final String URL_LOGIN = "https://ngabbs.com/nuke.php?__lib=login&__act=account&login";
 
     private static final int MAX_PROGRESS = 100;
 
@@ -55,6 +55,12 @@ public class LoginWebFragment extends BaseFragment {
             mProgressBar.setProgress(newProgress);
             super.onProgressChanged(view, newProgress);
         }
+
+        @Override
+        public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+            setCookies();
+            return super.onJsConfirm(view, url, message, result);
+        }
     }
 
     private class LoginWebViewClient extends WebViewClient {
@@ -68,6 +74,12 @@ public class LoginWebFragment extends BaseFragment {
         public boolean shouldOverrideUrlLoading(WebView view, String url) {
             view.loadUrl(url);
             return true;
+        }
+
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            setCookies();
+            super.onPageFinished(view, url);
         }
     }
 
@@ -89,9 +101,13 @@ public class LoginWebFragment extends BaseFragment {
         WebSettings webSettings = mWebView.getSettings();
         webSettings.setJavaScriptEnabled(true);
         webSettings.setJavaScriptCanOpenWindowsAutomatically(true);
+        webSettings.setDomStorageEnabled(true);
+        CookieManager cookieManager = CookieManager.getInstance();
+        cookieManager.setAcceptCookie(true);
+        cookieManager.setAcceptThirdPartyCookies(mWebView, true);
         mProgressBar = view.findViewById(R.id.progressBar);
         mProgressBar.setMax(MAX_PROGRESS);
-        mWebView.loadUrl(URL_LOGIN);
+        mWebView.loadUrl(NgaLoginUrl.LOGIN_URL);
         super.onViewCreated(view, savedInstanceState);
     }
 
@@ -138,7 +154,12 @@ public class LoginWebFragment extends BaseFragment {
     }
 
     private void setCookies() {
-        String cookieStr = CookieManager.getInstance().getCookie(mWebView.getUrl());
+        if (mWebView == null || StringUtils.isEmpty(mWebView.getUrl())) {
+            return;
+        }
+        CookieManager cookieManager = CookieManager.getInstance();
+        cookieManager.flush();
+        String cookieStr = cookieManager.getCookie(mWebView.getUrl());
         if (!StringUtils.isEmpty(cookieStr)) {
             mLoginPresenter.parseCookie(cookieStr);
 //            Toast.makeText(mActivity, "登陆成功", Toast.LENGTH_SHORT).show();

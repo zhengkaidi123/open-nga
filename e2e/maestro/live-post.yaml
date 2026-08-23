@@ -1,0 +1,12 @@
+appId: dev.mlzzen.androidnga.debug
+---
+- launchApp:
+    clearState: false
+- openLink:
+    link: https://bbs.nga.cn/read.php?tid=47423852
+    autoVerify: true
+- extendedWaitUntil:
+    visible: "时隔多日.*新船入列"
+    timeout: 30000
+- assertVisible: "威武霸气之侧视图"
+- takeScreenshot: tid-47423852

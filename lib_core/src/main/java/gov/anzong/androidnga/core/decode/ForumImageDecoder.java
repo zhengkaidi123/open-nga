@@ -6,6 +6,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import gov.anzong.androidnga.base.util.StringUtils;
+import gov.anzong.androidnga.common.util.NgaImageHost;
 import gov.anzong.androidnga.core.data.HtmlData;
 
 /**
@@ -25,13 +26,11 @@ public class ForumImageDecoder implements IForumDecoder {
 
     private static final String REGEX_IMG_NO_HTTP = IGNORE_CASE_TAG + "\\[img]\\s*\\.(/[^\\[|\\]]+)\\s*\\[/img]";
 
-    private static final String REPLACE_IMG_NO_HTTP = "<a href='%1$s/attachments%2$s'><img src='%1$s/attachments%2$s'></a>";
+    private static final String REPLACE_IMG_NO_HTTP = "<a href='%1$s%2$s'><img src='%1$s%2$s'></a>";
 
     private static final String REGEX_IMG_WITH_HTTP = IGNORE_CASE_TAG + "\\[img]\\s*(http[^\\[|\\]]+)\\s*\\[/img]";
 
     private static final String REPLACE_IMG_WITH_HTTP = "<a href='$1'><img src='$1'></a>";
-
-    private static final String DEFAULT_IMAGE_DOMAIN = "http://img.nga.178.com";
 
     @Override
     public String decode(String content) {
@@ -40,11 +39,11 @@ public class ForumImageDecoder implements IForumDecoder {
 
     @Override
     public String decode(String content, HtmlData htmlData) {
-        String imageDomain = htmlData == null ? DEFAULT_IMAGE_DOMAIN : htmlData.getNGAImageDomain();
-        if (imageDomain == null) {
-            imageDomain = DEFAULT_IMAGE_DOMAIN;
-        }
-        String replace = String.format(REPLACE_IMG_NO_HTTP, imageDomain, "$1");
+        String attachmentsPrefix = htmlData == null
+                ? NgaImageHost.DEFAULT_ATTACHMENTS_PREFIX
+                : htmlData.getAttachmentsPrefix();
+        content = NgaImageHost.normalizeLegacyHosts(content, attachmentsPrefix);
+        String replace = String.format(REPLACE_IMG_NO_HTTP, attachmentsPrefix, "$1");
         content = StringUtils.replaceAll(content, REGEX_IMG_NO_HTTP, replace);
         content = StringUtils.replaceAll(content, REGEX_IMG_WITH_HTTP, REPLACE_IMG_WITH_HTTP);
         content = StringUtils.replaceAll(content, "(http\\S+).gif.(thumb_s|medium|thumb|thumb_ss).jpg", "$1.gif");

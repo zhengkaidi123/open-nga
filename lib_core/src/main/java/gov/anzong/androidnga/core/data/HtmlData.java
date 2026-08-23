@@ -2,6 +2,8 @@ package gov.anzong.androidnga.core.data;
 
 import java.util.List;
 
+import gov.anzong.androidnga.common.util.NgaImageHost;
+
 public class HtmlData implements Cloneable {
 
     private boolean mInBackList;
@@ -29,6 +31,8 @@ public class HtmlData implements Cloneable {
     private String mNGAHost;
 
     private String mNGAImageDomain;
+
+    private String mAttachmentsPrefix;
 
     private List<CommentData> mCommentList;
 
@@ -153,6 +157,21 @@ public class HtmlData implements Cloneable {
 
     public void setNGAImageDomain(String NGAImageDomain) {
         mNGAImageDomain = NGAImageDomain;
+    }
+
+    /** 当前 THREAD.PAGE 的完整附件前缀，不带尾斜杠。 */
+    public String getAttachmentsPrefix() {
+        if (mAttachmentsPrefix != null && !mAttachmentsPrefix.isEmpty()) {
+            return mAttachmentsPrefix;
+        }
+        if (mNGAImageDomain != null && !mNGAImageDomain.isEmpty()) {
+            return mNGAImageDomain + "/attachments";
+        }
+        return NgaImageHost.DEFAULT_ATTACHMENTS_PREFIX;
+    }
+
+    public void setAttachmentsPrefix(String attachmentsPrefix) {
+        mAttachmentsPrefix = attachmentsPrefix;
     }
 
     public static HtmlData create(String rawData, String host) {

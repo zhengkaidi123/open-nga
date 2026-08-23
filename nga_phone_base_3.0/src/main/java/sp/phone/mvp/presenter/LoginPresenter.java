@@ -2,9 +2,6 @@ package sp.phone.mvp.presenter;
 
 import android.text.TextUtils;
 
-import java.io.UnsupportedEncodingException;
-import java.net.URLDecoder;
-
 import gov.anzong.androidnga.R;
 import gov.anzong.androidnga.http.OnHttpCallBack;
 import sp.phone.common.UserManagerImpl;
@@ -13,6 +10,7 @@ import sp.phone.mvp.model.LoginModel;
 import sp.phone.param.LoginParam;
 import sp.phone.ui.fragment.LoginFragment;
 import sp.phone.util.ActivityUtils;
+import sp.phone.util.NgaLoginCookie;
 import sp.phone.util.StringUtils;
 
 /**
@@ -22,12 +20,6 @@ import sp.phone.util.StringUtils;
 public class LoginPresenter extends BasePresenter<LoginFragment, LoginModel> implements LoginContract.Presenter {
 
     private LoginParam mLoginParam;
-
-    private static final String TAG_UID = "ngaPassportUid";
-
-    private static final String TAG_CID = "ngaPassportCid";
-
-    private static final String TAG_USER_NAME = "ngaPassportUrlencodedUname";
 
     @Override
     protected LoginModel onCreateModel() {
@@ -78,36 +70,11 @@ public class LoginPresenter extends BasePresenter<LoginFragment, LoginModel> imp
 
     @Override
     public void parseCookie(String cookies) {
-        if (!cookies.contains(TAG_UID)) {
+        NgaLoginCookie.Session session = NgaLoginCookie.parse(cookies);
+        if (session == null) {
             return;
         }
-        String uid = null;
-        String cid = null;
-        String userName = null;
-
-        for (String cookie : cookies.split(";")) {
-            cookie = cookie.trim();
-            if (cookie.contains(TAG_UID)) {
-                uid = cookie.substring(TAG_UID.length() + 1);
-            } else if (cookie.contains(TAG_CID)) {
-                cid = cookie.substring(TAG_CID.length() + 1);
-            } else if (cookie.contains(TAG_USER_NAME)) {
-                userName = cookie.substring(TAG_USER_NAME.length() + 1);
-                try {
-                    userName = URLDecoder.decode(userName, "gbk");
-                    userName = URLDecoder.decode(userName, "gbk");
-                } catch (UnsupportedEncodingException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
-
-        if (!StringUtils.isEmpty(cid)
-                && !StringUtils.isEmpty(uid)
-                && !StringUtils.isEmpty(userName)) {
-            saveCookie(uid, cid, userName);
-        }
-
+        saveCookie(session.getUid(), session.getCid(), session.getUserName());
     }
 
     private void saveCookie(String uid, String cid, String userName) {

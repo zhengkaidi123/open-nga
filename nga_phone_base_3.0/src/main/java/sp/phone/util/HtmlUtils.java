@@ -12,6 +12,7 @@ import java.util.Map;
 
 import gov.anzong.androidnga.R;
 import gov.anzong.androidnga.Utils;
+import gov.anzong.androidnga.common.util.NgaImageHost;
 import gov.anzong.androidnga.core.decode.ForumDecoder;
 import sp.phone.common.PhoneConfiguration;
 import sp.phone.http.bean.Attachment;
@@ -124,8 +125,6 @@ public class HtmlUtils {
         int imageAttachmentCount = 0;
         while (it.hasNext()) {
             Map.Entry<String, Attachment> entry = it.next();
-            // String url = "http://img.nga.178.com/attachments/" +
-            // entry.getValue().getAttachurl();
             String attachUrl = entry.getValue().getAttachurl();
             if (attachUrl.contains("mp3")) {
                 ret = buildAudioAttachment(ret, entry.getValue());
@@ -149,9 +148,9 @@ public class HtmlUtils {
 
     private static StringBuilder buildAudioAttachment(StringBuilder ret, Attachment attachment) {
         String url = attachment.getAttachurl();
-        ret.append("<tr><td><a href='http://")
-                .append(HttpUtil.NGA_ATTACHMENT_HOST)
-                .append("/attachments/")
+        ret.append("<tr><td><a href='")
+                .append(NgaImageHost.attachmentsPrefix())
+                .append("/")
                 .append(url)
                 .append("'>")
                 .append("nga_audio.mp3</a>")
@@ -161,9 +160,9 @@ public class HtmlUtils {
 
     private static StringBuilder buildVideoAttachment(StringBuilder ret, Attachment attachment) {
         String url = attachment.getAttachurl();
-        ret.append("<tr><td><a href='http://")
-                .append(HttpUtil.NGA_ATTACHMENT_HOST)
-                .append("/attachments/")
+        ret.append("<tr><td><a href='")
+                .append(NgaImageHost.attachmentsPrefix())
+                .append("/")
                 .append(url)
                 .append("'>")
                 .append("nga_video.mp4</a>")
@@ -173,7 +172,7 @@ public class HtmlUtils {
 
     private static StringBuilder buildImageAttachment(StringBuilder ret, Attachment attachment, int index, List<String> imageUrls) {
 
-        String attachUrl = Utils.getNGAImageDomain() + "/attachments/" + attachment.getAttachurl();
+        String attachUrl = NgaImageHost.attachmentsPrefix() + "/" + attachment.getAttachurl();
         String attachUrlThumb = attachUrl;
         String indexStr = String.valueOf(index);
         if ("1".equals(attachment.getThumb())) {

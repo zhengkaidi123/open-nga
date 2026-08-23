@@ -12,18 +12,19 @@ import gov.anzong.androidnga.core.data.HtmlData;
  */
 public class ForumDecoder {
 
-    private static List<IForumDecoder> sDecoderPool = new ArrayList<>();
-
-    static {
-        sDecoderPool.add(new ForumBasicDecoder());
-        sDecoderPool.add(new ForumAlbumDecoder());
-        sDecoderPool.add(new ForumEmoticonDecoder());
-        sDecoderPool.add(new ForumImageDecoder());
+    private static List<IForumDecoder> createDecoderPool() {
+        List<IForumDecoder> decoders = new ArrayList<>();
+        decoders.add(new ForumBasicDecoder());
+        decoders.add(new ForumAlbumDecoder());
+        decoders.add(new ForumEmoticonDecoder());
+        decoders.add(new ForumImageDecoder());
+        return decoders;
     }
 
     public static String decode(String rawData, @NonNull HtmlData htmlData, List<String> urls) {
         String content = rawData;
-        for (IForumDecoder decoder : sDecoderPool) {
+        // Decoders hold per-conversion image lists. Never share them across concurrent page parses.
+        for (IForumDecoder decoder : createDecoderPool()) {
             content = decoder.decode(content, htmlData);
             if (urls != null && decoder.getImageUrls() != null && !decoder.getImageUrls().isEmpty()) {
                 urls.addAll(decoder.getImageUrls());

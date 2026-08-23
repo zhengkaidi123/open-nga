@@ -22,6 +22,7 @@ import gov.anzong.androidnga.R;
 import gov.anzong.androidnga.Utils;
 import gov.anzong.androidnga.base.util.ContextUtils;
 import gov.anzong.androidnga.common.util.EmoticonUtils;
+import gov.anzong.androidnga.common.util.NgaImageHost;
 import sp.phone.http.bean.StringFindResult;
 import sp.phone.theme.ThemeManager;
 
@@ -230,6 +231,7 @@ public class StringUtils {
                                         int imageQuality, @Nullable List<String> imageUrls) {
         if (StringUtils.isEmpty(ret))
             return "";
+        ret = NgaImageHost.normalizeLegacyHosts(ret);
         // s = StringUtils.unEscapeHtml(s);
         String quoteStyle = "<div style='background:#E8E8E8;padding:5px;border:1px solid #888' >";
         if (ThemeManager.getInstance().isNightMode())
@@ -427,13 +429,13 @@ public class StringUtils {
 
         // [img]./ddd.jpg[/img]
         // if(showImage){
-        String imageDomain = Utils.getNGAImageDomain();
+        String attachmentsPrefix = NgaImageHost.attachmentsPrefix();
         ret = ret.replaceAll(ignoreCaseTag
                         + "\\[img\\]\\s*\\.(/[^\\[|\\]]+)\\s*\\[/img\\]",
-                "<a href='" + imageDomain
-                        + "/attachments$1'><img src='"
-                        + imageDomain
-                        + "/attachments$1' style= 'max-width:100%' ></a>");
+                "<a href='" + attachmentsPrefix
+                        + "$1'><img src='"
+                        + attachmentsPrefix
+                        + "$1' style= 'max-width:100%' ></a>");
         ret = ret.replaceAll(ignoreCaseTag
                         + "\\[img\\]\\s*(http[^\\[|\\]]+)\\s*\\[/img\\]",
                 "<a href='$1'><img src='$1' style= 'max-width:100%' ></a>");
@@ -481,8 +483,7 @@ public class StringUtils {
                         + s1
                         + "' style= 'max-width:100%' >";
                 content = content.replace(s0, newImgBlock);
-                int t = s1.indexOf(Utils.getNGAImageDomainNoHttp());
-                if (t != -1 && imageUrls != null) {
+                if (imageUrls != null) {
                     imageUrls.add(s1);
                 }
             }
@@ -647,8 +648,7 @@ public class StringUtils {
         while (matcher.find()) {
             String audioUrl = matcher.group();
             audioUrl = audioUrl.substring(14, audioUrl.indexOf("[/flash]") - 1);
-            // <audio src="http://img.ngacn.cc/attachments/mon_201802/25/-7Q5-ak1cKe.mp3?duration=3&filename=nga_audio.mp3" controls="controls"></audio>
-            audioUrl = "<audio src=\"http://img.ngacn.cc/attachments" + audioUrl + "&filename=nga_audio.mp3\" controls=\"controls\"></audio>";
+            audioUrl = "<audio src=\"" + NgaImageHost.attachmentsPrefix() + audioUrl + "&filename=nga_audio.mp3\" controls=\"controls\"></audio>";
             content = matcher.replaceFirst(audioUrl);
             matcher = pattern.matcher(content);
         }
@@ -662,7 +662,7 @@ public class StringUtils {
         while (matcher.find()) {
             String url = matcher.group();
             url = url.substring("[flash=video]".length() + 1, url.indexOf("[/flash]"));
-            url = "<video src=\"http://img.ngacn.cc/attachments" + url + "\" controls=\"controls\"></video>";
+            url = "<video src=\"" + NgaImageHost.attachmentsPrefix() + url + "\" controls=\"controls\"></video>";
             content = matcher.replaceFirst(url);
             matcher = pattern.matcher(content);
         }

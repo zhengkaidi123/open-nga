@@ -7,6 +7,7 @@ import android.provider.MediaStore;
 
 import java.io.File;
 
+import gov.anzong.androidnga.common.util.NgaImageHost;
 import sp.phone.util.ForumUtils;
 
 /**
@@ -25,11 +26,16 @@ public class Utils {
     }
 
     public static String getNGAImageDomain() {
-        return ForumUtils.getAvailableImageDomain();
+        return NgaImageHost.attachmentBaseUrl();
     }
 
     public static String getNGAImageDomainNoHttp() {
-        return ForumUtils.getAvailableImageDomainNoHttp();
+        return getNGAImageDomain().replaceFirst("^https?://", "");
+    }
+
+    public static String getNGAImageAttachmentsPrefix(String serverAttachmentBaseView) {
+        return NgaImageHost.resolveAttachmentsPrefix(
+                ForumUtils.getImageDomainMode(), serverAttachmentBaseView);
     }
 
     /**

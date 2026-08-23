@@ -119,7 +119,9 @@ public class MessageConvertFactory {
         js = js.replaceAll("\"content\":\\+(\\d+),", "\"content\":\"+$1\",");
         js = js.replaceAll("\"subject\":\\+(\\d+),", "\"subject\":\"+$1\",");
         js = js.replaceAll("/\\*\\$js\\$\\*/", "");
-        js = js.replaceAll("\\[img\\]./mon_", "[img]http://img6.nga.178.com/attachments/mon_");
+        js = js.replaceAll(
+                "\\[img\\]./mon_",
+                "[img]" + gov.anzong.androidnga.common.util.NgaImageHost.attachmentsPrefix() + "/mon_");
 
         JSONObject o = null;
         try {
