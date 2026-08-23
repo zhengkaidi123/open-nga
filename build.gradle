@@ -1,11 +1,11 @@
 buildscript {
     ext.kotlin_version = '1.5.0'
     repositories {
+        google()
+        mavenCentral()
         maven { url 'https://maven.aliyun.com/repository/google' }
         maven { url 'https://maven.aliyun.com/repository/central' }
         maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
-        google()
-        mavenCentral()
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:7.0.4'
@@ -15,12 +15,12 @@ buildscript {
 
 allprojects {
     repositories {
-        maven { url 'https://maven.aliyun.com/repository/google' }
-        //TODO Remove all dependencies in jcenter
-        maven { url 'https://maven.aliyun.com/repository/public' }
-        maven { url 'https://www.jitpack.io' }
         google()
         mavenCentral()
+        maven { url 'https://www.jitpack.io' }
+        // Keep regional mirrors as fallbacks; a mirror outage must not block official artifacts.
+        maven { url 'https://maven.aliyun.com/repository/google' }
+        maven { url 'https://maven.aliyun.com/repository/public' }
     }
 }
 
