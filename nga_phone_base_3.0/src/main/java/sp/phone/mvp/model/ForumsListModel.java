@@ -57,6 +57,10 @@ public class ForumsListModel {
                 : BoardIconResolver.createIndex(
                         forumIconList.f,
                         forumIconList.s,
+                        forumIconList.fPxLarge,
+                        forumIconList.fSuffixLarge,
+                        forumIconList.sPxLarge,
+                        forumIconList.sSuffixLarge,
                         forumIconList.fPxSmall,
                         forumIconList.fSuffixSmall,
                         forumIconList.sPxSmall,
@@ -77,7 +81,7 @@ public class ForumsListModel {
                             ? forum.fid
                             : forum.stid == 0 ? forum.id : 0;
                     forum.fid = fid;
-                    forum.iconUrl = BoardIconResolver.resolveOfficialIconUrl(
+                    forum.iconUrls = BoardIconResolver.resolveOfficialIconUrls(
                             fid, forum.stid, iconIndex);
                 }
             }
@@ -87,6 +91,18 @@ public class ForumsListModel {
     public static class ForumIconList {
         private String f;
         private String s;
+
+        @JSONField(name = "f_px_l")
+        private String fPxLarge;
+
+        @JSONField(name = "f_sx_l")
+        private String fSuffixLarge;
+
+        @JSONField(name = "s_px_l")
+        private String sPxLarge;
+
+        @JSONField(name = "s_sx_l")
+        private String sSuffixLarge;
 
         @JSONField(name = "f_px_s")
         private String fPxSmall;
@@ -114,6 +130,42 @@ public class ForumsListModel {
 
         public void setS(String s) {
             this.s = s;
+        }
+
+        public String getFPxLarge() {
+            return fPxLarge;
+        }
+
+        @JSONField(name = "f_px_l")
+        public void setFPxLarge(String fPxLarge) {
+            this.fPxLarge = fPxLarge;
+        }
+
+        public String getFSuffixLarge() {
+            return fSuffixLarge;
+        }
+
+        @JSONField(name = "f_sx_l")
+        public void setFSuffixLarge(String fSuffixLarge) {
+            this.fSuffixLarge = fSuffixLarge;
+        }
+
+        public String getSPxLarge() {
+            return sPxLarge;
+        }
+
+        @JSONField(name = "s_px_l")
+        public void setSPxLarge(String sPxLarge) {
+            this.sPxLarge = sPxLarge;
+        }
+
+        public String getSSuffixLarge() {
+            return sSuffixLarge;
+        }
+
+        @JSONField(name = "s_sx_l")
+        public void setSSuffixLarge(String sSuffixLarge) {
+            this.sSuffixLarge = sSuffixLarge;
         }
 
         public String getFPxSmall() {
@@ -216,7 +268,8 @@ public class ForumsListModel {
 
         public int stid;
 
-        private String iconUrl;
+        private transient BoardIconResolver.IconUrls iconUrls =
+                BoardIconResolver.IconUrls.empty();
 
         public int getId() {
             return id;
@@ -250,12 +303,12 @@ public class ForumsListModel {
             this.stid = stid;
         }
 
-        public String getIconUrl() {
-            return iconUrl;
+        public BoardIconResolver.IconUrls getIconUrls() {
+            return iconUrls;
         }
 
-        public void setIconUrl(String iconUrl) {
-            this.iconUrl = iconUrl;
+        public void setIconUrls(BoardIconResolver.IconUrls iconUrls) {
+            this.iconUrls = iconUrls == null ? BoardIconResolver.IconUrls.empty() : iconUrls;
         }
 
         @Override

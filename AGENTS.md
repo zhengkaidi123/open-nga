@@ -37,6 +37,7 @@
 ## NGA 图片与资源约束
 
 - 附件正文路径 `/attachments/...` 与论坛资源路径 `/ngabbs/...` 属于不同主机族。
+- 板块图标优先使用 APK 内置的 180×180 高清素材；缺失时依次使用 category API 的 `_l` 大图、`_s` 小图和本地默认图。合集远程图标在同一清晰度内先尝试 `stid`，再回退父 `fid`；禁止让 `_s` 小图覆盖本地高清素材。
 - `THREAD.PAGE` 的 `data.__GLOBAL._ATTACH_BASE_VIEW` 是本页附件渲染上下文；仅在自动模式下使用，并在当前响应内传递。
 - 缺失、畸形或不安全的页面值回退到 `https://img.nga.cn/attachments`。
 - 表情、勋章等 `/ngabbs/...` 资源保留编号并迁移到相应的 `imgN.nga.cn`，不要统一改成附件主机。

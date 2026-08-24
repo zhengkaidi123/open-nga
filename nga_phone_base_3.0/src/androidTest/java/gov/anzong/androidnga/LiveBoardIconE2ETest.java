@@ -38,10 +38,10 @@ public class LiveBoardIconE2ETest {
                      ActivityScenario.launch(ForumListActivity.class)) {
             assertTrue("official board list did not load",
                     waitForItemCount(scenario, 100, 30_000));
-            assertTrue("stid without a dedicated icon did not use its parent fid icon",
-                    filterAndWaitForOfficialIcon(scenario, "考研讨论", 15_000));
-            assertTrue("board without metadata did not use NGA's official default icon",
-                    filterAndWaitForOfficialIcon(scenario, "运动与奥运", 15_000));
+            assertTrue("stid without a dedicated icon did not use a high-resolution parent icon",
+                    filterAndWaitForHighResolutionIcon(scenario, "考研讨论", 15_000));
+            assertTrue("board without metadata did not use the high-resolution default icon",
+                    filterAndWaitForHighResolutionIcon(scenario, "运动与奥运", 15_000));
         }
     }
 
@@ -63,8 +63,10 @@ public class LiveBoardIconE2ETest {
         return false;
     }
 
-    private boolean filterAndWaitForOfficialIcon(ActivityScenario<ForumListActivity> scenario,
-                                                 String boardName, long timeoutMillis) {
+    private boolean filterAndWaitForHighResolutionIcon(
+            ActivityScenario<ForumListActivity> scenario,
+            String boardName,
+            long timeoutMillis) {
         scenario.onActivity(activity -> {
             EditText filter = activity.findViewById(R.id.filer_text);
             filter.setText(boardName);
@@ -81,7 +83,7 @@ public class LiveBoardIconE2ETest {
                 }
                 View row = list.getChildAt(0);
                 ImageView icon = row.findViewById(R.id.icon_board_img);
-                loaded.set(isNotLegacyPlaceholder(icon.getDrawable()));
+                loaded.set(isHighResolutionIcon(icon.getDrawable()));
             });
             if (loaded.get()) {
                 return true;
@@ -91,11 +93,11 @@ public class LiveBoardIconE2ETest {
         return false;
     }
 
-    private boolean isNotLegacyPlaceholder(Drawable drawable) {
+    private boolean isHighResolutionIcon(Drawable drawable) {
         if (!(drawable instanceof BitmapDrawable)) {
-            return drawable != null;
+            return false;
         }
         Bitmap bitmap = ((BitmapDrawable) drawable).getBitmap();
-        return bitmap != null && (bitmap.getWidth() != 180 || bitmap.getHeight() != 180);
+        return bitmap != null && bitmap.getWidth() >= 180 && bitmap.getHeight() >= 180;
     }
 }

@@ -3,6 +3,10 @@
   "forum_icon_list": {
     "f": " -7,?776,428,?476",
     "s": " 34032251,?816",
+    "f_px_l": "http://img4.nga.cn/ngabbs/nga_classic/f/app/",
+    "f_sx_l": ".png",
+    "s_px_l": "http://img4.nga.cn/ngabbs/nga_classic/f/app/",
+    "s_sx_l": ".png",
     "f_px_s": "http://img4.nga.cn/proxy/cache_attach/ficon/",
     "f_sx_s": "u.png",
     "s_px_s": "http://img4.nga.cn/proxy/cache_attach/ficon/",

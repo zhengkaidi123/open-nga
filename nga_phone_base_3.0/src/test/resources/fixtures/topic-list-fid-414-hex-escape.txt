@@ -1,0 +1,1 @@
+window.script_muti_get_var_store={"data":{"__F":{"fid":414,"name":"游戏综合讨论区","sub_forums":""},"__ROWS":"1","__T":{"0":{"tid":47423852,"fid":414,"author":"fixture-user","authorid":"1","subject":"包含十六进制转义元数据的帖子","lastposter":"fixture-user","jdata":"source\x5Cgame"}},"__T__ROWS":1},"encode":"gbk","time":1700000000}

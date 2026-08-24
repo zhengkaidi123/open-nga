@@ -52,7 +52,7 @@ public class ForumListAdapter extends RecyclerView.Adapter<ForumListAdapter.View
         holder.name.setText(forum.getName());
         holder.itemView.setTag(forum);
         BoardIconLoader.load(mContext, holder.icon, forum.getFid(), forum.getStid(),
-                forum.getIconUrl());
+                forum.getIconUrls());
     }
 
     @Override

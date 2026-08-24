@@ -33,12 +33,7 @@ public class TopicConvertFactory {
     private static final String TAG = TopicConvertFactory.class.getSimpleName();
 
     public TopicListInfo getTopicListInfo(String js, int page) {
-
-        if (js.startsWith("window.script_muti_get_var_store=")) {
-            js = js.substring("window.script_muti_get_var_store=".length());
-        }
-        js = js.replace(",\"parent\":\"\"", "");
-        TopicListBean topicListBean = JSON.parseObject(js, TopicListBean.class);
+        TopicListBean topicListBean = parseTopicListBean(js);
 
         try {
             TopicListInfo listInfo = new TopicListInfo();
@@ -54,6 +49,81 @@ public class TopicConvertFactory {
             return null;
         }
 
+    }
+
+    static TopicListBean parseTopicListBean(String js) {
+        if (js.startsWith("window.script_muti_get_var_store=")) {
+            js = js.substring("window.script_muti_get_var_store=".length());
+        }
+        js = js.replace(",\"parent\":\"\"", "");
+        return JSON.parseObject(normalizeJavaScriptHexEscapes(js), TopicListBean.class);
+    }
+
+    /**
+     * NGA's lite=js response can contain JavaScript-style hex escapes, which are
+     * valid in string literals but are not valid JSON escapes. Convert only an
+     * active JavaScript hex escape inside a quoted string to its JSON U+00HH escape form.
+     */
+    static String normalizeJavaScriptHexEscapes(String source) {
+        StringBuilder normalized = new StringBuilder(source.length());
+        char quote = 0;
+
+        for (int index = 0; index < source.length(); ) {
+            char current = source.charAt(index);
+            if (quote == 0) {
+                normalized.append(current);
+                if (current == '\"' || current == '\'') {
+                    quote = current;
+                }
+                index++;
+                continue;
+            }
+
+            if (current == quote) {
+                normalized.append(current);
+                quote = 0;
+                index++;
+                continue;
+            }
+
+            if (current != '\\') {
+                normalized.append(current);
+                index++;
+                continue;
+            }
+
+            int runEnd = index;
+            while (runEnd < source.length() && source.charAt(runEnd) == '\\') {
+                runEnd++;
+            }
+            int slashCount = runEnd - index;
+            normalized.append(source, index, runEnd);
+
+            if ((slashCount & 1) == 1
+                    && runEnd + 2 < source.length()
+                    && source.charAt(runEnd) == 'x'
+                    && isHexDigit(source.charAt(runEnd + 1))
+                    && isHexDigit(source.charAt(runEnd + 2))) {
+                normalized.append("u00")
+                        .append(source.charAt(runEnd + 1))
+                        .append(source.charAt(runEnd + 2));
+                index = runEnd + 3;
+            } else if ((slashCount & 1) == 1 && runEnd < source.length()) {
+                // The final slash escapes the next character, including a quote.
+                normalized.append(source.charAt(runEnd));
+                index = runEnd + 1;
+            } else {
+                index = runEnd;
+            }
+        }
+
+        return normalized.toString();
+    }
+
+    private static boolean isHexDigit(char value) {
+        return value >= '0' && value <= '9'
+                || value >= 'a' && value <= 'f'
+                || value >= 'A' && value <= 'F';
     }
 
     private void filter(TopicListInfo data) {
